@@ -1,0 +1,77 @@
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Poppins",sans-serif;}
+body{background:#f8f9fa;scroll-behavior:smooth;color:#222;}
+
+/* HERO */
+.room-hero{
+    height:60vh;
+    min-height:520px;
+    padding-bottom:50px;
+    margin-top:70px;
+    position:relative;
+    background:url("https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1920&q=80") center/cover no-repeat;
+    display:flex;align-items:center;justify-content:center;text-align:center;color:white;
+}
+.room-hero h1{
+    font-size:2.2rem;font-weight:700;text-shadow:3px 3px 8px rgba(0,0,0,0.7), 0 0 20px rgba(0,0,0,0.5);
+}
+
+/* ROOMS */
+.rooms-section{
+    padding:80px 5%;
+    text-align:center;
+    background:#f8f9fa;
+}
+.rooms-section h2{
+    font-size:2.8rem;margin-bottom:50px;font-weight:700;color:#222;
+}
+
+.room-container{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:35px;justify-content:center;
+    max-width:1400px;margin:0 auto;
+}
+.room-card{
+    width:100%;background:white;border-radius:20px;overflow:hidden;
+    box-shadow:0 8px 25px rgba(0,0,0,0.1);transition:all 0.4s ease;
+}
+.room-card:hover{transform:translateY(-10px);box-shadow:0 15px 40px rgba(0,0,0,0.2);}
+.room-card img{
+    width:100%;height:250px;object-fit:cover;transition:all 0.4s ease;
+}
+.room-card:hover img{
+    transform:scale(1.1);
+}
+.room-content{
+    padding:25px;text-align:left;
+}
+.room-content h3{font-size:1.6rem;color:#e6b800;margin-bottom:10px;font-weight:700;}
+.room-content p{font-size:1rem;color:#555;margin-bottom:15px;line-height:1.6;}
+
+.price{
+    font-size:1.4rem;font-weight:700;margin-bottom:15px;color:#111;
+}
+.btn{
+    display:inline-block;
+    background:#ffcc00;border:none;padding:12px 28px;
+    font-size:1rem;margin-top:8px;border-radius:10px;cursor:pointer;
+    transition:all 0.3s ease;text-decoration:none;color:#000;font-weight:600;
+}
+.btn:hover{background:#e6b800;transform:translateY(-2px);box-shadow:0 5px 15px rgba(255,204,0,0.4);}
+
+/* NO ROOMS MESSAGE */
+.rooms-section p{
+    text-align:center;padding:60px 20px;color:#666;font-size:1.1rem;
+    background:white;border-radius:15px;max-width:600px;margin:0 auto;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+@media(max-width:900px){
+    .room-container{grid-template-columns:1fr;gap:25px;}
+    .room-hero h1{font-size:2.5rem;}
+    .rooms-section h2{font-size:2.2rem;}
+}
+
+@media(max-width:600px){
+    .room-hero{height:40vh;margin-top:100px;}
+    .room-hero h1{font-size:2rem;}
+    .rooms-section{padding:50px 3%;}
+}

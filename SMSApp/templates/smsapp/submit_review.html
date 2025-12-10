@@ -1,0 +1,89 @@
+{% include "smsapp/header.html"%}
+{% load static %}
+
+<link rel="stylesheet" href="{% static 'css/reviews.css' %}?v=3.0">
+
+<!-- HERO -->
+<section class="review-hero" style="background: url('https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;">
+    <h1>Share Your Experience</h1>
+    <p>Your feedback helps us improve our services</p>
+</section>
+
+<!-- REVIEW FORM -->
+<section class="review-form-section">
+    <div class="review-form-container">
+        <h2>Write a Review</h2>
+        
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" class="review-form">
+            {% csrf_token %}
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="guest_name">Your Name *</label>
+                    <input type="text" id="guest_name" name="guest_name" required 
+                           placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="guest_email">Your Email *</label>
+                    <input type="email" id="guest_email" name="guest_email" required 
+                           placeholder="your.email@example.com">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="room">Room (Optional)</label>
+                <select id="room" name="room" class="form-select">
+                    <option value="">Select a room (optional)</option>
+                    {% for room in rooms %}
+                    <option value="{{ room.id }}">{{ room.room_number }} - {{ room.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="rating">Rating *</label>
+                <div class="rating-input">
+                    <input type="radio" id="rating5" name="rating" value="5" checked>
+                    <label for="rating5" class="star-label">⭐⭐⭐⭐⭐</label>
+                    
+                    <input type="radio" id="rating4" name="rating" value="4">
+                    <label for="rating4" class="star-label">⭐⭐⭐⭐</label>
+                    
+                    <input type="radio" id="rating3" name="rating" value="3">
+                    <label for="rating3" class="star-label">⭐⭐⭐</label>
+                    
+                    <input type="radio" id="rating2" name="rating" value="2">
+                    <label for="rating2" class="star-label">⭐⭐</label>
+                    
+                    <input type="radio" id="rating1" name="rating" value="1">
+                    <label for="rating1" class="star-label">⭐</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="review_text">Your Review *</label>
+                <textarea id="review_text" name="review_text" rows="8" required 
+                          placeholder="Share your experience with us..."></textarea>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'reviews' %}" class="btn-cancel">View Reviews</a>
+                <button type="submit" class="btn-submit">Submit Review</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+{% include "smsapp/footer.html" %}
+

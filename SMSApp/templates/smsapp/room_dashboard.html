@@ -1,0 +1,146 @@
+{% include "smsapp/header.html"%}
+{% load static %}
+
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=3.1">
+<style>
+    /* Ensure content is visible */
+    .stats-section, .filters-section, .rooms-grid-section {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+</style>
+
+<!-- HERO -->
+<section class="dashboard-hero" style="background: url('https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;">
+    <h1>Room Management Dashboard</h1>
+    <p>View all room information (Read-Only)</p>
+</section>
+
+<!-- STATISTICS -->
+<section class="stats-section">
+    <div class="stats-container">
+        <div class="stat-card">
+            <h3>{{ total_rooms }}</h3>
+            <p>Total Rooms</p>
+        </div>
+        <div class="stat-card available">
+            <h3>{{ available_rooms }}</h3>
+            <p>Available</p>
+        </div>
+        <div class="stat-card occupied">
+            <h3>{{ occupied_rooms }}</h3>
+            <p>Occupied</p>
+        </div>
+        <div class="stat-card maintenance">
+            <h3>{{ maintenance_rooms }}</h3>
+            <p>Under Maintenance</p>
+        </div>
+    </div>
+</section>
+
+<!-- FILTERS AND SEARCH -->
+<section class="filters-section">
+    <div class="filters-container">
+        <form method="get" class="filter-form">
+            <div class="search-box">
+                <input type="text" name="search" placeholder="Search by room number, title, or description..." 
+                       value="{{ search_query }}" class="search-input">
+                <button type="submit" class="search-btn">🔍 Search</button>
+            </div>
+            <div class="filter-box">
+                <label for="room_type">Filter by Type:</label>
+                <select name="room_type" id="room_type" class="filter-select">
+                    <option value="">All Types</option>
+                    <option value="single" {% if room_type_filter == 'single' %}selected{% endif %}>Single Room</option>
+                    <option value="double" {% if room_type_filter == 'double' %}selected{% endif %}>Double Room</option>
+                    <option value="suite" {% if room_type_filter == 'suite' %}selected{% endif %}>Suite</option>
+                    <option value="family" {% if room_type_filter == 'family' %}selected{% endif %}>Family Suite</option>
+                    <option value="executive" {% if room_type_filter == 'executive' %}selected{% endif %}>Executive Room</option>
+                    <option value="royal" {% if room_type_filter == 'royal' %}selected{% endif %}>Royal Suite</option>
+                </select>
+                <label for="status_filter">Filter by Status:</label>
+                <select name="status" id="status_filter" class="filter-select">
+                    <option value="">All Status</option>
+                    <option value="available" {% if status_filter == 'available' %}selected{% endif %}>Available</option>
+                    <option value="occupied" {% if status_filter == 'occupied' %}selected{% endif %}>Occupied</option>
+                    <option value="maintenance" {% if status_filter == 'maintenance' %}selected{% endif %}>Under Maintenance</option>
+                </select>
+                <button type="submit" class="filter-btn">Apply Filters</button>
+                {% if room_type_filter or search_query or status_filter %}
+                <a href="{% url 'room_dashboard' %}" class="clear-btn">Clear All</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- ROOMS GRID VIEW -->
+<section class="rooms-grid-section">
+    <div class="section-header">
+        <h2>Available Rooms</h2>
+        <p class="section-subtitle">Browse and book your perfect room</p>
+    </div>
+    
+    {% if rooms %}
+    <div class="rooms-grid">
+        {% for room in rooms %}
+        <div class="room-detail-card">
+            <div class="room-image-container">
+                {% if room.image_url %}
+                <img src="{{ room.image_url }}" alt="{{ room.title }}">
+                {% else %}
+                <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=60" alt="{{ room.title }}">
+                {% endif %}
+                <span class="room-number-badge">{{ room.room_number }}</span>
+                <span class="status-badge-overlay status-{{ room.status }}">
+                    {{ room.get_status_display }}
+                </span>
+            </div>
+            
+            <div class="room-detail-content">
+                <div class="room-header">
+                    <h3>{{ room.title }}</h3>
+                    <div class="room-type-badge">{{ room.get_room_type_display }}</div>
+                </div>
+                
+                <p class="room-description">{{ room.description|truncatewords:25 }}</p>
+                
+                <div class="room-specs">
+                    <div class="spec-item">
+                        <span class="spec-icon">👥</span>
+                        <span class="spec-text">{{ room.capacity }} Guests</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-icon">💰</span>
+                        <span class="spec-text">₹{{ room.price_per_night }}/Night</span>
+                    </div>
+                </div>
+                
+                <div class="amenities-section">
+                    <strong class="amenities-label">Amenities:</strong>
+                    <div class="amenities-text">{{ room.amenities|truncatewords:15 }}</div>
+                </div>
+                
+                <div class="room-actions">
+                    {% if room.status == 'available' %}
+                    <a href="{% url 'book_room' room.id %}" class="book-btn-large">Book Now</a>
+                    {% else %}
+                    <button class="book-btn-large disabled" disabled>Not Available</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-rooms">
+        <div class="no-rooms-icon">🏨</div>
+        <h3>No Rooms Found</h3>
+        <p>No rooms match your search criteria. Try adjusting your filters.</p>
+        <a href="{% url 'room_dashboard' %}" class="clear-btn">View All Rooms</a>
+    </div>
+    {% endif %}
+</section>
+
+{% include "smsapp/footer.html" %}

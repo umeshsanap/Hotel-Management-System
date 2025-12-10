@@ -1,0 +1,116 @@
+{% include "smsapp/header.html"%}
+{% load static %}
+
+<link rel="stylesheet" href="{% static 'css/booking.css' %}?v=3.0">
+
+<!-- HERO -->
+<section class="booking-hero" style="background: linear-gradient(135deg, rgba(102,126,234,0.9) 0%, rgba(118,75,162,0.9) 100%), url('https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;">
+    <h1>Book Your Room</h1>
+    <p>Complete the form below to proceed with your booking</p>
+</section>
+
+<!-- BOOKING FORM -->
+<section class="booking-section">
+    <div class="booking-container">
+        <div class="room-summary">
+            <h2>Room Details</h2>
+            {% if room.image_url %}
+            <img src="{{ room.image_url }}" alt="{{ room.title }}">
+            {% else %}
+            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=60" alt="{{ room.title }}">
+            {% endif %}
+            <div class="summary-content">
+                <h3>{{ room.title }}</h3>
+                <p><strong>Room Number:</strong> {{ room.room_number }}</p>
+                <p><strong>Type:</strong> {{ room.get_room_type_display }}</p>
+                <p><strong>Capacity:</strong> {{ room.capacity }} Guests</p>
+                <p><strong>Price per Night:</strong> ₹{{ room.price_per_night }}</p>
+                <p class="description">{{ room.description }}</p>
+            </div>
+        </div>
+
+        <div class="booking-form-container">
+            <h2>Guest Information</h2>
+            {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" class="booking-form">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="guest_name">Full Name *</label>
+                    <input type="text" id="guest_name" name="guest_name" required 
+                           placeholder="Enter your full name">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="guest_email">Email Address *</label>
+                        <input type="email" id="guest_email" name="guest_email" required 
+                               placeholder="your.email@example.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="guest_phone">Phone Number *</label>
+                        <input type="tel" id="guest_phone" name="guest_phone" required 
+                               placeholder="+91 9876543210">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="check_in">Check-in Date *</label>
+                        <input type="date" id="check_in" name="check_in" required 
+                               min="{% now 'Y-m-d' %}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="check_out">Check-out Date *</label>
+                        <input type="date" id="check_out" name="check_out" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="number_of_guests">Number of Guests *</label>
+                    <input type="number" id="number_of_guests" name="number_of_guests" 
+                           min="1" max="{{ room.capacity }}" value="1" required>
+                    <small>Maximum capacity: {{ room.capacity }} guests</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="special_requests">Special Requests (Optional)</label>
+                    <textarea id="special_requests" name="special_requests" rows="4" 
+                              placeholder="Any special requests or notes..."></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <a href="{% url 'room_dashboard' %}" class="btn-cancel">Cancel</a>
+                    <button type="submit" class="btn-submit">Proceed to Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Set minimum date for check-out based on check-in
+    document.getElementById('check_in').addEventListener('change', function() {
+        const checkInDate = this.value;
+        const checkOutInput = document.getElementById('check_out');
+        if (checkInDate) {
+            const nextDay = new Date(checkInDate);
+            nextDay.setDate(nextDay.getDate() + 1);
+            checkOutInput.min = nextDay.toISOString().split('T')[0];
+        }
+    });
+</script>
+
+{% include "smsapp/footer.html" %}
+

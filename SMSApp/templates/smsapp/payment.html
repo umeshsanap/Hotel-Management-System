@@ -1,0 +1,139 @@
+{% include "smsapp/header.html"%}
+{% load static %}
+
+<link rel="stylesheet" href="{% static 'css/payment.css' %}?v=3.0">
+
+<!-- HERO -->
+<section class="payment-hero" style="background: linear-gradient(135deg, rgba(102,126,234,0.9) 0%, rgba(118,75,162,0.9) 100%), url('https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;">
+    <h1>Payment</h1>
+    <p>Complete your booking by making the payment</p>
+</section>
+
+<!-- PAYMENT SECTION -->
+<section class="payment-section">
+    <div class="payment-container">
+        <div class="booking-summary">
+            <h2>Booking Summary</h2>
+            <div class="summary-card">
+                <div class="summary-item">
+                    <strong>Room:</strong> {{ booking.room.title }} ({{ booking.room.room_number }})
+                </div>
+                <div class="summary-item">
+                    <strong>Guest:</strong> {{ booking.guest_name }}
+                </div>
+                <div class="summary-item">
+                    <strong>Check-in:</strong> {{ booking.check_in|date:"F d, Y" }}
+                </div>
+                <div class="summary-item">
+                    <strong>Check-out:</strong> {{ booking.check_out|date:"F d, Y" }}
+                </div>
+                <div class="summary-item">
+                    <strong>Guests:</strong> {{ booking.number_of_guests }}
+                </div>
+                <div class="summary-item">
+                    <strong>Nights:</strong> {{ nights }} night{{ nights|pluralize }}
+                </div>
+                <div class="summary-total">
+                    <strong>Total Amount:</strong> ₹{{ booking.total_amount }}
+                </div>
+            </div>
+        </div>
+
+        <div class="payment-form-container">
+            <h2>Payment Details</h2>
+            {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" class="payment-form">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="payment_method">Payment Method *</label>
+                    <select id="payment_method" name="payment_method" required>
+                        <option value="">Select Payment Method</option>
+                        <option value="credit_card">Credit Card</option>
+                        <option value="debit_card">Debit Card</option>
+                        <option value="upi">UPI</option>
+                        <option value="net_banking">Net Banking</option>
+                    </select>
+                </div>
+
+                <div id="card-details" class="card-details">
+                    <div class="form-group">
+                        <label for="card_name">Cardholder Name *</label>
+                        <input type="text" id="card_name" name="card_name" 
+                               placeholder="Name on card">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="card_number">Card Number *</label>
+                        <input type="text" id="card_number" name="card_number" 
+                               placeholder="1234 5678 9012 3456" maxlength="19">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="expiry_date">Expiry Date *</label>
+                            <input type="text" id="expiry_date" name="expiry_date" 
+                                   placeholder="MM/YY" maxlength="5">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cvv">CVV *</label>
+                            <input type="text" id="cvv" name="cvv" 
+                                   placeholder="123" maxlength="4">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="payment-note">
+                    <p>🔒 Your payment information is secure and encrypted.</p>
+                    <p>This is a demo payment system. No actual charges will be made.</p>
+                </div>
+
+                <div class="form-actions">
+                    <a href="{% url 'book_room' booking.room.id %}" class="btn-cancel">Back</a>
+                    <button type="submit" class="btn-pay">Pay ₹{{ booking.total_amount }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Format card number
+    document.getElementById('card_number').addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\s/g, '');
+        let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+        e.target.value = formattedValue;
+    });
+
+    // Format expiry date
+    document.getElementById('expiry_date').addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length >= 2) {
+            value = value.substring(0, 2) + '/' + value.substring(2, 4);
+        }
+        e.target.value = value;
+    });
+
+    // Show/hide card details based on payment method
+    document.getElementById('payment_method').addEventListener('change', function() {
+        const cardDetails = document.getElementById('card-details');
+        if (this.value === 'credit_card' || this.value === 'debit_card') {
+            cardDetails.style.display = 'block';
+        } else {
+            cardDetails.style.display = 'none';
+        }
+    });
+</script>
+
+{% include "smsapp/footer.html" %}
+

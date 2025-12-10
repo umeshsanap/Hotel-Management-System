@@ -1,0 +1,138 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal Palace Hotel</title>
+    <link rel="stylesheet" href="{% static 'css/navbar-footer.css' %}?v=2.8">
+</head>
+
+<body>
+<!-- NAVBAR -->
+<nav class="navbar">
+    <h2>Royal Palace</h2>
+    <div class="nav-links">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'about' %}">About</a>
+        <a href="{% url 'expertise' %}">Expertise</a>
+        <a href="{% url 'services' %}">Services</a>
+        <a href="{% url 'rooms' %}">Rooms</a>
+        <a href="{% url 'room_dashboard' %}">Dashboard</a>
+        <div class="dropdown" id="reviewsDropdown">
+            <a href="#" class="dropdown-toggle" onclick="event.preventDefault(); toggleDropdown('reviewsDropdown'); return false;">Reviews <span class="dropdown-arrow">▼</span></a>
+            <div class="dropdown-menu">
+                <a href="{% url 'reviews' %}" onclick="closeDropdown('reviewsDropdown');">Show Reviews</a>
+                <a href="{% url 'submit_review' %}" onclick="closeDropdown('reviewsDropdown');">Add Review</a>
+            </div>
+        </div>
+        <a href="{% url 'contact' %}">Contact</a>
+    </div>
+</nav>
+
+<script>
+    // Toggle dropdown function
+    function toggleDropdown(dropdownId) {
+        const dropdown = document.getElementById(dropdownId);
+        const isActive = dropdown.classList.contains('active');
+        
+        // Close all other dropdowns
+        document.querySelectorAll('.dropdown').forEach(dd => {
+            if (dd.id !== dropdownId) {
+                dd.classList.remove('active');
+            }
+        });
+        
+        // Toggle current dropdown
+        dropdown.classList.toggle('active');
+    }
+    
+    // Close dropdown function
+    function closeDropdown(dropdownId) {
+        const dropdown = document.getElementById(dropdownId);
+        dropdown.classList.remove('active');
+    }
+    
+    // Keep dropdown open when hovering
+    document.addEventListener('DOMContentLoaded', function() {
+        const dropdown = document.getElementById('reviewsDropdown');
+        if (dropdown) {
+            let hoverTimeout;
+            
+            // Mouse enter - show dropdown
+            dropdown.addEventListener('mouseenter', function() {
+                clearTimeout(hoverTimeout);
+                this.classList.add('active');
+            });
+            
+            // Mouse leave - hide with delay
+            dropdown.addEventListener('mouseleave', function(e) {
+                const self = this;
+                hoverTimeout = setTimeout(function() {
+                    // Check if mouse is still not over dropdown
+                    if (!self.matches(':hover')) {
+                        self.classList.remove('active');
+                    }
+                }, 200);
+            });
+        }
+    });
+    
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+        const dropdowns = document.querySelectorAll('.dropdown');
+        dropdowns.forEach(dropdown => {
+            if (!dropdown.contains(event.target)) {
+                dropdown.classList.remove('active');
+            }
+        });
+    });
+    
+    // Highlight active navbar link
+    document.addEventListener('DOMContentLoaded', function() {
+        const currentPath = window.location.pathname;
+        const navLinks = document.querySelectorAll('.nav-links a:not(.dropdown-toggle)');
+        
+        navLinks.forEach(link => {
+            try {
+                const linkUrl = link.getAttribute('href');
+                if (!linkUrl || linkUrl === '#') return;
+                
+                // Get the pathname from the href
+                let linkPath = linkUrl;
+                if (linkUrl.startsWith('http')) {
+                    linkPath = new URL(linkUrl).pathname;
+                } else if (linkUrl.startsWith('/')) {
+                    linkPath = linkUrl;
+                }
+                
+                // Remove trailing slashes for comparison
+                const cleanCurrentPath = currentPath.replace(/\/$/, '');
+                const cleanLinkPath = linkPath.replace(/\/$/, '');
+                
+                // Check if current path matches link path
+                if (cleanCurrentPath === cleanLinkPath) {
+                    link.classList.add('active');
+                }
+            } catch (e) {
+                // Skip if URL parsing fails
+            }
+        });
+        
+        // Special handling for reviews dropdown
+        if (currentPath.includes('/reviews') || currentPath.includes('/submit-review')) {
+            const reviewsToggle = document.querySelector('.dropdown-toggle');
+            if (reviewsToggle) {
+                reviewsToggle.classList.add('active');
+            }
+        }
+        
+        // Handle home page specifically
+        if (currentPath === '/' || currentPath === '/myapp/' || currentPath === '/myapp') {
+            const homeLink = document.querySelector('.nav-links a[href*="home"]');
+            if (homeLink) {
+                homeLink.classList.add('active');
+            }
+        }
+    });
+</script>

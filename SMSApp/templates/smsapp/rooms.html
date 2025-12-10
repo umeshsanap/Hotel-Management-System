@@ -1,0 +1,41 @@
+{% include "smsapp/header.html"%}
+{% load static %}
+
+<link rel="stylesheet" href="{% static 'css/rooms.css' %}?v=3.0">
+<!-- HERO -->
+<section class="room-hero" style="background: url('https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;">
+    <h1>Our Rooms & Suites</h1>
+</section>
+
+<!-- ROOMS -->
+<section class="rooms-section">
+    <h2>Choose Your Comfort</h2>
+
+    <div class="room-container">
+        {% if rooms %}
+            {% for room in rooms %}
+            <div class="room-card">
+                {% if room.image_url %}
+                <img src="{{ room.image_url }}" alt="{{ room.title }}">
+                {% else %}
+                <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=60" alt="{{ room.title }}">
+                {% endif %}
+                <div class="room-content">
+                    <h3>{{ room.title }}</h3>
+                    <p>{{ room.description|truncatewords:15 }}</p>
+                    <div class="price">₹{{ room.price_per_night }} / Night</div>
+                    <a href="{% url 'book_room' room.id %}" class="btn">Book Now</a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div style="grid-column:1/-1;text-align:center;padding:60px 20px;background:white;border-radius:20px;box-shadow:0 8px 25px rgba(0,0,0,0.1);">
+                <div style="font-size:4rem;margin-bottom:20px;">🏨</div>
+                <h3 style="font-size:1.8rem;color:#222;margin-bottom:15px;font-weight:700;">No Rooms Available</h3>
+                <p style="color:#666;font-size:1.1rem;line-height:1.6;">No rooms are currently available. Please check back later or contact us for more information.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+{% include "smsapp/footer.html" %}
